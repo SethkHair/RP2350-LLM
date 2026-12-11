@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MH-TF adapter — SDIO bodge assessment</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 24px; background:#f6f7f9; color:#1a1d21; max-width: 920px; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 24px; }
+  img.photo { width: 100%; max-width: 860px; border: 1px solid #d4d8dd; border-radius: 8px; }
+  table { border-collapse: collapse; background:#fff; margin: 8px 0 16px; }
+  th, td { border:1px solid #d4d8dd; padding:6px 10px; font-size:14px; text-align:left; }
+  th { background:#eceff2; }
+  .red { color:#b3261e; font-weight:600; } .green { color:#136c2e; font-weight:600; }
+  .note { background:#fff8e1; border:1px solid #e6c34a; padding:10px 14px; border-radius:6px; }
+  code { background:#eceff2; padding:1px 5px; border-radius:3px; }
+</style>
+</head>
+<body>
+<h1>Blue MH-TF module — can it bodge to 4-bit SDIO?</h1>
+<p>Bottom-side photo, annotated. The board carries only <b>four signal traces</b> from the header to the socket footprint (green circles: CLK, CMD, DAT0, DAT3/CS ends). <span class="red">DAT1/DAT2 have no pads, no traces</span> — the red circles mark where they <i>would</i> land.</p>
+<img class="photo" src="tf_annotated.jpg" alt="Annotated underside of MH-TF module showing four signal traces and empty DAT1/DAT2 area">
+
+<h2>Point-to-point (what wires would go where)</h2>
+<table>
+<tr><th>Stamp XL GPIO</th><th>Socket pin</th><th>On this module</th><th>Action</th></tr>
+<tr><td>GP10</td><td>pin 5 CLK</td><td>Existing trace</td><td class="green">Use as-is</td></tr>
+<tr><td>GP9</td><td>pin 3 CMD</td><td>Via level shifter IC</td><td class="red">Bypass shifter</td></tr>
+<tr><td>GP8</td><td>pin 9 DAT0</td><td>Via level shifter IC</td><td class="red">Bypass shifter</td></tr>
+<tr><td>GP14</td><td>pin 2 DAT3</td><td>CS pin → via shifter</td><td class="red">Bypass shifter</td></tr>
+<tr><td>GP12</td><td>pin 7 DAT1</td><td>Not connected</td><td class="red">Bodge to socket foot (underside)</td></tr>
+<tr><td>GP13</td><td>pin 8 DAT2</td><td>Not connected</td><td class="red">Bodge to socket foot (underside)</td></tr>
+</table>
+
+<h2>Verdict</h2>
+<div class="note">
+<ul>
+<li><b>DAT1/DAT2 are not exposed.</b> No pads on either side; the socket feet sit under the housing. A bodge means blind soldering under the socket at ~0.5&nbsp;mm pitch.</li>
+<li><b>The level-shifter IC must be bypassed anyway</b> — its direction logic fights bidirectional SDIO CMD. After bypassing, the module is just a socket holder.</li>
+<li><b>Recommended instead:</b> 1-bit SDIO on the Carrier XL slot (zero soldering, ~8–12&nbsp;MB/s), or a bare breakout (no ICs) if 4-bit is essential.</li>
+</ul>
+</div>
+</body>
+</html>

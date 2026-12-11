@@ -1,0 +1,10 @@
+build/
+models/
+third_party/
+!firmware/third_party/
+__pycache__/
+.venv/
+*.uf2
+*.elf
+*.map
+.DS_Store

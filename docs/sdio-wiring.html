@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carrier XL SDIO Bodge Wiring</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 24px; background: #f6f7f9; color: #1a1d21; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  h2 { font-size: 16px; margin-top: 28px; }
+  .sub { color: #555; margin-bottom: 16px; }
+  table { border-collapse: collapse; background: #fff; margin: 8px 0 16px; }
+  th, td { border: 1px solid #d4d8dd; padding: 6px 10px; font-size: 14px; text-align: left; }
+  th { background: #eceff2; }
+  .bodge { color: #b3261e; font-weight: 600; }
+  .ok { color: #136c2e; font-weight: 600; }
+  .note { background: #fff8e1; border: 1px solid #e6c34a; padding: 10px 14px; border-radius: 6px; max-width: 860px; }
+  code { background: #eceff2; padding: 1px 5px; border-radius: 3px; }
+  svg { background: #fff; border: 1px solid #d4d8dd; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>RP2xxx Stamp Carrier XL — SDIO bodge wiring</h1>
+<p class="sub">Goal: 4-bit SDIO from the RP2350 Stamp XL to the Carrier's microSD socket. Today the socket is wired for 1-bit SPI only. Three bodge wires added (red) unlock 4-bit SDIO (~20–26 MB/s with a U3 card vs 1.54 MB/s SPI today). 1-bit SDIO needs <b>no</b> new wires — it reuses CLK/CMD/DAT0.</p>
+
+<svg width="900" height="430" viewBox="0 0 900 430" font-family="monospace" font-size="13">
+  <!-- Carrier board outline -->
+  <rect x="30" y="30" width="840" height="370" rx="10" fill="#f0f4ea" stroke="#7a8a6a" stroke-width="2"/>
+  <text x="45" y="52" font-size="15" fill="#3d4a33">RP2xxx Stamp Carrier XL (Mega/Due form factor)</text>
+
+  <!-- Stamp XL module -->
+  <rect x="330" y="80" width="240" height="120" rx="4" fill="#dce9f5" stroke="#4a6a8a" stroke-width="2"/>
+  <text x="345" y="102" fill="#274b6d">RP2350 Stamp XL</text>
+  <text x="345" y="120" font-size="11" fill="#274b6d">RP2350B · 16MB flash · 520KB SRAM</text>
+  <text x="345" y="136" font-size="11" fill="#274b6d">300 MHz (overclocked)</text>
+  <!-- Stamp GPIOs to use -->
+  <circle cx="345" cy="160" r="4" fill="#b3261e"/><text x="355" y="164">GP10 CLK</text>
+  <circle cx="345" cy="178" r="4" fill="#136c2e"/><text x="355" y="182">GP9 CMD/CS</text>
+  <circle cx="555" cy="160" r="4" fill="#136c2e"/><text x="460" y="164">GP8 DAT0</text>
+  <circle cx="555" cy="178" r="4" fill="#b3261e"/><text x="460" y="182">GP11 (MOSI, unused in SDIO)</text>
+
+  <!-- Header side with GP12-14 -->
+  <rect x="620" y="80" width="220" height="120" rx="4" fill="#f5eedd" stroke="#8a7a4a" stroke-width="2"/>
+  <text x="635" y="102" fill="#6d5516">Mega header pins</text>
+  <circle cx="635" cy="130" r="4" fill="#b3261e"/><text x="645" y="134">GP12 → DAT1</text>
+  <circle cx="635" cy="150" r="4" fill="#b3261e"/><text x="645" y="154">GP13 → DAT2</text>
+  <circle cx="635" cy="170" r="4" fill="#b3261e"/><text x="645" y="174">GP14 → DAT3</text>
+  <text x="635" y="192" font-size="11" fill="#6d5516">GP2 = card detect</text>
+
+  <!-- microSD socket -->
+  <rect x="80" y="250" width="200" height="110" rx="4" fill="#fde8e8" stroke="#8a4a4a" stroke-width="2"/>
+  <text x="95" y="272" fill="#6d2727">microSD socket</text>
+  <text x="95" y="292" font-size="11">CLK (pin5) ← GP10 ✓ routed</text>
+  <text x="95" y="308" font-size="11">CMD (pin3) ← GP9 ✓ routed</text>
+  <text x="95" y="324" font-size="11">DAT0 (pin9) ← GP8 ✓ routed</text>
+  <text x="95" y="340" font-size="11" fill="#b3261e">DAT1 (pin7) ← GP12 ✗ BODGE</text>
+  <text x="95" y="356" font-size="11" fill="#b3261e">DAT2 (pin8) ← GP13 ✗ BODGE</text>
+  <text x="95" y="372" font-size="11" fill="#b3261e">DAT3 (pin2) ← GP14 ✗ BODGE</text>
+
+  <!-- existing traces (green) -->
+  <path d="M 430 200 L 430 235 L 180 235 L 180 250" stroke="#136c2e" stroke-width="2.5" fill="none"/>
+  <path d="M 450 200 L 450 225 L 205 225 L 205 250" stroke="#136c2e" stroke-width="2.5" fill="none"/>
+  <path d="M 507 200 L 507 215 L 230 215 L 230 250" stroke="#136c2e" stroke-width="2.5" fill="none"/>
+  <text x="455" y="230" fill="#136c2e" font-size="11">existing SPI traces</text>
+
+  <!-- bodge wires (red) -->
+  <path d="M 640 130 C 560 200, 380 300, 250 340" stroke="#b3261e" stroke-width="2.5" fill="none" stroke-dasharray="6 3"/>
+  <path d="M 640 150 C 560 215, 400 320, 255 356" stroke="#b3261e" stroke-width="2.5" fill="none" stroke-dasharray="6 3"/>
+  <path d="M 640 170 C 580 235, 420 290, 255 372" stroke="#b3261e" stroke-width="2.5" fill="none" stroke-dasharray="6 3"/>
+  <text x="430" y="300" fill="#b3261e" font-size="12">bodge wires (underside) &lt;15mm</text>
+</svg>
+
+<h2>Point-to-point wiring table</h2>
+<table>
+<tr><th>From (Stamp XL GPIO)</th><th>To (microSD socket pin)</th><th>Signal</th><th>Status</th></tr>
+<tr><td>GP10</td><td>pin 5 (CLK)</td><td>SDIO CLK</td><td class="ok">Routed on PCB</td></tr>
+<tr><td>GP9</td><td>pin 3 (CMD)</td><td>SDIO CMD</td><td class="ok">Routed on PCB</td></tr>
+<tr><td>GP8</td><td>pin 9 (DAT0)</td><td>SDIO DAT0</td><td class="ok">Routed on PCB</td></tr>
+<tr><td>GP12</td><td>pin 7 (DAT1)</td><td>SDIO DAT1</td><td class="bodge">BODGE WIRE</td></tr>
+<tr><td>GP13</td><td>pin 8 (DAT2)</td><td>SDIO DAT2</td><td class="bodge">BODGE WIRE</td></tr>
+<tr><td>GP14</td><td>pin 2 (DAT3)</td><td>SDIO DAT3</td><td class="bodge">BODGE WIRE</td></tr>
+<tr><td>GP2</td><td>CARD_DET switch</td><td>Card present</td><td class="ok">Routed on PCB</td></tr>
+</table>
+
+<h2>Notes</h2>
+<div class="note">
+<ul>
+<li><b>1-bit SDIO needs no soldering</b> — it uses only CLK/CMD/DAT0 (already routed). Expect ~8–12 MB/s at 50 MHz.</li>
+<li><b>4-bit needs the 3 bodge wires</b> above (30 AWG magnet/kynar wire, underside of board). GP12–14 are free — they only break out to headers.</li>
+<li>Keep bodge runs &lt;15&nbsp;mm. Firmware drives GPIOs at 12&nbsp;mA (already configured).</li>
+<li>Use a <b>U3 / V30</b> card for 4-bit speeds (~20–26 MB/s). Current 32GB card class unknown.</li>
+<li>Expected result: 42M Q4 token time 16&nbsp;s → ~2–3&nbsp;s (1-bit) → ~1&nbsp;s (4-bit).</li>
+<li>Socket pin numbers are microSD physical pin numbers. DAT3 (pin 2) doubles as CS in SPI mode — after bodging, GP14 owns it; SPI mode no longer available.</li>
+</ul>
+</div>
+</body>
+</html>
